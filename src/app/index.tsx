@@ -1,98 +1,122 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useRouter } from 'expo-router';
+import {
+  Dimensions,
+  ImageBackground,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View
+} from 'react-native';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+const { height } = Dimensions.get('window');
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+export default function WelcomeScreen() {
+  const router = useRouter();
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+    
+<View style={styles.container}>
+  <StatusBar barStyle="light-content" />
+  {/* la imagen de fondo */}
+  <ImageBackground
+    source={require('../../assets/images/metro1.jpeg')}
+    style={styles.headerImage}
+    resizeMode="cover"
+  >
+    <LinearGradient
+      colors={[
+        'rgba(221, 84, 58, 0.25)',
+        'rgba(110, 54, 92, 0.85)',
+        'rgb(179, 83, 101)'
+      ]}
+      locations={[0, 0.55, 1]}
+      style={styles.imageOverlay}
+    />
+  </ImageBackground>
 
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+  <LinearGradient
+    colors={['#DD543A', '#BE374B', '#6E365C', '#263684']}
+    locations={[0, 0.40, 0.70, 1]}
+    style={styles.contentContainer}
+  >
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+      {/* anucion  */}
+    <View style={styles.brandContainer}>
+      <View style={styles.logoIconWrapper}>
+        <MaterialCommunityIcons
+          name="subway-variant"
+          size={64}
+          color="#FFFFFF"
+        />
+      </View>
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
-  );
+      <Text style={styles.title}>METRO</Text>
+      <Text style={styles.subtitle}>SANTO DOMINGO</Text>
+      <Text style={styles.tagline}>
+        Tu tarjeta, más cerca de ti
+      </Text>
+    </View>
+  {/* ir al dashboard */}
+    <View style={styles.footerContainer}>
+      <TouchableOpacity
+        style={styles.startButton}
+        activeOpacity={0.85}
+        onPress={() => router.replace('/tabs/dashboard')}
+      >
+        <Text style={styles.startButtonText}>Comenzar</Text>
+        <Ionicons
+          name="chevron-forward"
+          size={20}
+          color="#DD543A"
+        />
+      </TouchableOpacity>
+    </View>
+  </LinearGradient>
+</View>
+);
 }
 
 const styles = StyleSheet.create({
-  container: {
+  container: { flex: 1, backgroundColor: '#003893' },
+  headerImage: { width: '100%', height: height * 0.48 },
+  imageOverlay: { flex: 1 },
+  contentContainer: {
     flex: 1,
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 28,
+    paddingBottom: 48,
+    marginTop: -20,
+  },
+  brandContainer: { alignItems: 'center', marginTop: 10 },
+  logoIconWrapper: {
+    width: 96,
+    height: 96,
+    borderRadius: 24,
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
     justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.25)',
+  },
+  title: { fontSize: 38, fontWeight: '900', color: '#FFFFFF', letterSpacing: 3, lineHeight: 42 },
+  subtitle: { fontSize: 16, fontWeight: '700', color: '#E0E8F5', letterSpacing: 4, marginTop: 2 },
+  tagline: { fontSize: 16, color: '#B8C9E6', marginTop: 18, textAlign: 'center' },
+  footerContainer: { width: '100%', alignItems: 'center' },
+  startButton: {
+    width: '100%',
+    backgroundColor: '#FFFFFF',
+    paddingVertical: 16,
+    paddingHorizontal: 24,
+    borderRadius: 30,
     flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
     alignItems: 'center',
     justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+    elevation: 6,
   },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
+  startButtonText: { color: '#003893', fontSize: 17, fontWeight: '700', marginRight: 8 },
 });
